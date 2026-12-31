@@ -1,0 +1,29 @@
+# Dependências
+node_modules/
+
+# Build e caches
+dist/
+.astro/
+.sanity/
+.wrangler/
+.vitest/
+coverage/
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Schema extraído (regenerado por sanity:typegen)
+schema.json
+
+# Testes E2E e Lighthouse
+playwright-report/
+test-results/
+.lighthouseci/
+
+# Logs e sistema
+*.log
+.DS_Store
+Thumbs.db
