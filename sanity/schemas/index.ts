@@ -1,7 +1,9 @@
 import type { SchemaTypeDefinition } from 'sanity';
 
 import { category } from './documents/category';
+import { post } from './documents/post';
 import { product } from './documents/product';
+import { quote, quoteItem, quoteOption } from './documents/quote';
 import { configuratorOption, configuratorValue } from './objects/configuratorOption';
 import { measures } from './objects/measures';
 import { priceTier } from './objects/priceTier';
@@ -11,6 +13,10 @@ import { productAttributes, variant } from './objects/variant';
 export const schemaTypes: SchemaTypeDefinition[] = [
   category,
   product,
+  post,
+  quote,
+  quoteItem,
+  quoteOption,
   seo,
   productAttributes,
   variant,

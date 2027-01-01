@@ -18,4 +18,10 @@ export default defineConfig({
   dataset,
   plugins: [structureTool()],
   schema: { types: schemaTypes },
+  document: {
+    // Orçamentos só nascem pelo endpoint, que usa um _id privado.
+    newDocumentOptions: (prev) => prev.filter((item) => item.templateId !== 'quote'),
+    actions: (prev, { schemaType }) =>
+      schemaType === 'quote' ? prev.filter((item) => item.action !== 'duplicate') : prev,
+  },
 });

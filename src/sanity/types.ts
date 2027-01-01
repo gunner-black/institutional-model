@@ -66,25 +66,10 @@ export type Variant = {
     media?: unknown;
     hotspot?: SanityImageHotspot;
     crop?: SanityImageCrop;
+    alt?: string;
     _type: "image";
     _key: string;
   }>;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
 };
 
 export type ProductAttributes = {
@@ -114,6 +99,86 @@ export type CategoryReference = {
   [internalGroqTypeReferenceTo]?: "category";
 };
 
+export type SanityFileAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
+};
+
+export type Product = {
+  _id: string;
+  _type: "product";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  slug?: Slug;
+  sku?: string;
+  description?: string;
+  category?: CategoryReference;
+  images?: Array<{
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+    _key: string;
+  }>;
+  datasheet?: {
+    asset?: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
+  };
+  attributes?: ProductAttributes;
+  pricingType?:
+    "fixed" | "perMeasure" | "configurable" | "onRequest" | "tiered";
+  unit?: "un" | "m2" | "m" | "m3" | "t";
+  basePrice?: number;
+  minPrice?: number;
+  measures?: Measures;
+  configuratorOptions?: Array<
+    {
+      _key: string;
+    } & ConfiguratorOption
+  >;
+  priceTiers?: Array<
+    {
+      _key: string;
+    } & PriceTier
+  >;
+  variants?: Array<
+    {
+      _key: string;
+    } & Variant
+  >;
+  stock?: number;
+  seo?: Seo;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
+};
+
 export type Category = {
   _id: string;
   _type: "category";
@@ -125,12 +190,6 @@ export type Category = {
   parent?: CategoryReference;
   description?: string;
   seo?: Seo;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
 };
 
 export type SanityReleaseMetadata = {
@@ -275,13 +334,15 @@ export type AllSanitySchemaTypes =
   | PriceTier
   | SanityImageAssetReference
   | Variant
-  | SanityImageCrop
-  | SanityImageHotspot
   | ProductAttributes
   | Seo
   | CategoryReference
-  | Category
+  | SanityFileAssetReference
+  | Product
+  | SanityImageCrop
+  | SanityImageHotspot
   | Slug
+  | Category
   | SanityReleaseMetadata
   | SystemRelease
   | SanityImagePaletteSwatch
