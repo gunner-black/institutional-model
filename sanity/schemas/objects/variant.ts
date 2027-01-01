@@ -1,5 +1,20 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
+import { showBasePrice } from '../visibility';
+
+export const imageWithAlt = defineArrayMember({
+  type: 'image',
+  options: { hotspot: true },
+  fields: [
+    defineField({
+      name: 'alt',
+      title: 'Texto alternativo',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+  ],
+});
+
 export const productAttributes = defineType({
   name: 'productAttributes',
   title: 'Atributos',
@@ -33,8 +48,7 @@ export const variant = defineType({
       type: 'number',
       description: 'Opcional. Quando preenchido, substitui o preço base do produto.',
       // Aqui "parent" é a própria variante; o tipo de preço está no documento.
-      hidden: ({ document }) =>
-        ['onRequest', 'tiered'].includes(document?.pricingType as string),
+      hidden: ({ document }) => !showBasePrice(document?.pricingType),
       validation: (rule) => rule.min(0).precision(2),
     }),
     defineField({
@@ -48,7 +62,7 @@ export const variant = defineType({
       name: 'images',
       title: 'Imagens',
       type: 'array',
-      of: [defineArrayMember({ type: 'image', options: { hotspot: true } })],
+      of: [imageWithAlt],
     }),
   ],
   preview: {

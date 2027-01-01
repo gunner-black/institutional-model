@@ -15,6 +15,33 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type ConfiguratorOption = {
+  _type: "configuratorOption";
+  name?: string;
+  key?: string;
+  required?: boolean;
+  values?: Array<
+    {
+      _key: string;
+    } & ConfiguratorValue
+  >;
+};
+
+export type ConfiguratorValue = {
+  _type: "configuratorValue";
+  label?: string;
+  value?: string;
+  priceDelta?: number;
+};
+
+export type Measures = {
+  _type: "measures";
+  minWidth?: number;
+  maxWidth?: number;
+  minLength?: number;
+  maxLength?: number;
+};
+
 export type PriceTier = {
   _type: "priceTier";
   minQuantity?: number;
@@ -242,6 +269,9 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | ConfiguratorOption
+  | ConfiguratorValue
+  | Measures
   | PriceTier
   | SanityImageAssetReference
   | Variant
