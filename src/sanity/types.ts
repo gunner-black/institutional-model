@@ -92,6 +92,129 @@ export type Seo = {
   };
 };
 
+export type QuoteOption = {
+  _type: "quoteOption";
+  key?: string;
+  value?: string;
+};
+
+export type ProductReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "product";
+};
+
+export type QuoteItem = {
+  _type: "quoteItem";
+  product?: ProductReference;
+  sku?: string;
+  name?: string;
+  quantity?: number;
+  width?: number;
+  length?: number;
+  options?: Array<
+    {
+      _key: string;
+    } & QuoteOption
+  >;
+  estimatedAmount?: number;
+};
+
+export type Quote = {
+  _id: string;
+  _type: "quote";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  company?: string;
+  message?: string;
+  items?: Array<
+    {
+      _key: string;
+    } & QuoteItem
+  >;
+  status?: "new" | "inProgress" | "answered" | "closed";
+  submittedAt?: string;
+};
+
+export type Post = {
+  _id: string;
+  _type: "post";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  slug?: Slug;
+  excerpt?: string;
+  coverImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  body?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        _type: "image";
+        _key: string;
+      }
+  >;
+  author?: string;
+  publishedAt?: string;
+  seo?: Seo;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type Slug = {
+  _type: "slug";
+  current?: string;
+  source?: string;
+};
+
 export type CategoryReference = {
   _ref: string;
   _type: "reference";
@@ -155,28 +278,6 @@ export type Product = {
   >;
   stock?: number;
   seo?: Seo;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
-};
-
-export type Slug = {
-  _type: "slug";
-  current?: string;
-  source?: string;
 };
 
 export type Category = {
@@ -336,12 +437,17 @@ export type AllSanitySchemaTypes =
   | Variant
   | ProductAttributes
   | Seo
-  | CategoryReference
-  | SanityFileAssetReference
-  | Product
+  | QuoteOption
+  | ProductReference
+  | QuoteItem
+  | Quote
+  | Post
   | SanityImageCrop
   | SanityImageHotspot
   | Slug
+  | CategoryReference
+  | SanityFileAssetReference
+  | Product
   | Category
   | SanityReleaseMetadata
   | SystemRelease
