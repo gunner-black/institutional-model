@@ -15,11 +15,56 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type PriceTier = {
+  _type: "priceTier";
+  minQuantity?: number;
+  unitPrice?: number;
+};
+
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
   _weak?: boolean;
   [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type Variant = {
+  _type: "variant";
+  sku?: string;
+  price?: number;
+  stock?: number;
+  attributes?: ProductAttributes;
+  images?: Array<{
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+    _key: string;
+  }>;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
+};
+
+export type ProductAttributes = {
+  _type: "productAttributes";
+  color?: string;
+  finish?: string;
+  thickness?: number;
 };
 
 export type Seo = {
@@ -53,22 +98,6 @@ export type Category = {
   parent?: CategoryReference;
   description?: string;
   seo?: Seo;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
 };
 
 export type Slug = {
@@ -213,12 +242,15 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | PriceTier
   | SanityImageAssetReference
+  | Variant
+  | SanityImageCrop
+  | SanityImageHotspot
+  | ProductAttributes
   | Seo
   | CategoryReference
   | Category
-  | SanityImageCrop
-  | SanityImageHotspot
   | Slug
   | SanityReleaseMetadata
   | SystemRelease
