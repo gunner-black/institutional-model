@@ -138,16 +138,53 @@ function applyOptions(
 export const isBlockingIssue = (result: PriceResult) =>
   result.issue !== undefined && result.issue.code !== 'ON_REQUEST';
 
+const supportedTypes: readonly NonNullable<PricingProduct['pricingType']>[] = [
+  'fixed',
+  'perMeasure',
+  'configurable',
+  'onRequest',
+  'tiered',
+];
+
+function findTier(
+  tiers: NonNullable<PricingProduct['priceTiers']>,
+  quantity: number,
+): { unitPrice: number; minQuantity: number } | { issue: PriceIssue } {
+  const valid: { unitPrice: number; minQuantity: number }[] = [];
+
+  for (const { unitPrice, minQuantity } of tiers) {
+    if (isPositive(unitPrice) && isPositive(minQuantity)) valid.push({ unitPrice, minQuantity });
+  }
+
+  // Uma faixa incompleta não pode ser ignorada: cobraria o preço de outra.
+  if (valid.length === 0 || valid.length !== tiers.length) {
+    return { issue: { code: 'MISSING_PRICE', message: 'Faixas de preço incompletas.' } };
+  }
+
+  // Não confia na ordem recebida.
+  valid.sort((a, b) => a.minQuantity - b.minQuantity);
+  const tier = valid.filter((item) => item.minQuantity <= quantity).at(-1);
+
+  if (!tier) {
+    const minimumQuantity = valid[0]!.minQuantity;
+    return {
+      issue: {
+        code: 'BELOW_MOQ',
+        field: 'quantity',
+        message: `A quantidade mínima é ${minimumQuantity}.`,
+        minimumQuantity,
+      },
+    };
+  }
+
+  return tier;
+}
+
 export function calculatePrice(product: PricingProduct, inputs: PriceInputs): PriceResult {
-  const { pricingType, unit } = product;
+  const { pricingType, unit, minPrice } = product;
   const { quantity, variantSku } = inputs;
 
-  if (
-    pricingType !== 'fixed' &&
-    pricingType !== 'perMeasure' &&
-    pricingType !== 'configurable' &&
-    pricingType !== 'onRequest'
-  ) {
+  if (!pricingType || !supportedTypes.includes(pricingType)) {
     return fail({
       code: 'UNSUPPORTED_TYPE',
       field: 'pricingType',
@@ -179,15 +216,25 @@ export function calculatePrice(product: PricingProduct, inputs: PriceInputs): Pr
     return fail({ code: 'ON_REQUEST', message: 'Preço sob consulta.' });
   }
 
-  const basePrice = variant?.price ?? product.basePrice;
-
-  if (!isPositive(basePrice)) {
-    return fail({ code: 'MISSING_PRICE', field: 'basePrice', message: 'Produto sem preço.' });
-  }
-
-  let unitPrice = basePrice;
+  let unitPrice: number;
   let area = 1;
+  let tierMinQty: number | undefined;
   let optionsApplied: AppliedOption[] | undefined;
+
+  if (pricingType === 'tiered') {
+    // Na v1 as faixas são do produto; o preço da variante é ignorado.
+    const tier = findTier(product.priceTiers ?? [], quantity);
+    if ('issue' in tier) return fail(tier.issue);
+    unitPrice = tier.unitPrice;
+    tierMinQty = tier.minQuantity;
+  } else {
+    const basePrice = variant?.price ?? product.basePrice;
+
+    if (!isPositive(basePrice)) {
+      return fail({ code: 'MISSING_PRICE', field: 'basePrice', message: 'Produto sem preço.' });
+    }
+    unitPrice = basePrice;
+  }
 
   if (pricingType === 'perMeasure') {
     const { width, length } = inputs;
@@ -205,7 +252,7 @@ export function calculatePrice(product: PricingProduct, inputs: PriceInputs): Pr
       return fail({ code: 'INVALID_INPUT', field: 'selectedOptions', message: result.error });
     }
     optionsApplied = result.applied;
-    unitPrice = roundCents(optionsApplied.reduce((sum, o) => sum + o.priceDelta, basePrice));
+    unitPrice = roundCents(optionsApplied.reduce((sum, o) => sum + o.priceDelta, unitPrice));
 
     // Acréscimos negativos não podem zerar o preço.
     if (!isPositive(unitPrice)) {
@@ -213,12 +260,26 @@ export function calculatePrice(product: PricingProduct, inputs: PriceInputs): Pr
     }
   }
 
-  const lineTotal = roundCents(unitPrice * area * quantity);
+  let total = unitPrice * area * quantity;
+
+  // minPrice é o piso do total do item, aplicado antes do arredondamento.
+  const minPriceApplied = isPositive(minPrice) && Number(total.toFixed(6)) < minPrice;
+  if (minPriceApplied) total = minPrice;
+
+  const lineTotal = roundCents(total);
 
   return {
     amount: lineTotal,
     currency: 'BRL',
-    isEstimate: pricingType !== 'fixed',
-    breakdown: { unitPrice, quantity, lineTotal, variantSku, optionsApplied },
+    isEstimate: pricingType === 'perMeasure' || pricingType === 'configurable',
+    breakdown: {
+      unitPrice,
+      quantity,
+      lineTotal,
+      variantSku,
+      tierMinQty,
+      minPriceApplied: minPriceApplied || undefined,
+      optionsApplied,
+    },
   };
 }

@@ -78,7 +78,7 @@ describe('onRequest', () => {
 });
 
 describe('tipo não suportado', () => {
-  it.each([undefined, null, 'tiered'] as const)(
+  it.each([undefined, null] as const)(
     'bloqueia %s',
     (pricingType) => {
       const result = calculatePrice({ pricingType }, { quantity: 1 });
@@ -174,5 +174,90 @@ describe('configurable', () => {
     expect(zero.issue).toMatchObject({ code: 'INVALID_INPUT', field: 'quantity' });
     const noPrice = calculatePrice({ ...product, basePrice: null }, inputs);
     expect(noPrice.issue).toMatchObject({ code: 'MISSING_PRICE' });
+  });
+});
+
+const tiered: PricingProduct = {
+  pricingType: 'tiered',
+  unit: 'un',
+  priceTiers: [
+    { minQuantity: 50, unitPrice: 40 },
+    { minQuantity: 10, unitPrice: 45 },
+  ],
+  variants: [{ sku: 'V', price: 999 }],
+};
+
+describe('tiered', () => {
+  it.each([
+    [10, 450, 10],
+    [12, 540, 10],
+    [50, 2000, 50],
+  ])('quantidade %s', (quantity, amount, tierMinQty) => {
+    const result = calculatePrice(tiered, { quantity });
+    expect(result.amount).toBe(amount);
+    expect(result.isEstimate).toBe(false);
+    expect(result.breakdown).toMatchObject({ tierMinQty });
+  });
+
+  it('bloqueia abaixo da quantidade mínima, mesmo com minPrice', () => {
+    const result = calculatePrice({ ...tiered, minPrice: 100 }, { quantity: 9 });
+    expect(result.issue).toMatchObject({ code: 'BELOW_MOQ', minimumQuantity: 10 });
+    expect(isBlockingIssue(result)).toBe(true);
+  });
+
+  it('ignora o preço da variante', () => {
+    expect(calculatePrice(tiered, { quantity: 10, variantSku: 'V' }).amount).toBe(450);
+  });
+
+  // Linhas em objeto: o Vitest espalharia linhas em array como argumentos.
+  it.each([
+    { priceTiers: null },
+    { priceTiers: [] },
+    { priceTiers: [{ minQuantity: 10, unitPrice: null }] },
+  ] as PricingProduct[])('acusa faixas %o', (override) => {
+    const result = calculatePrice({ ...tiered, ...override }, { quantity: 10 });
+    expect(result.issue).toMatchObject({ code: 'MISSING_PRICE' });
+  });
+
+  it('recusa quantidade zero', () => {
+    const result = calculatePrice(tiered, { quantity: 0 });
+    expect(result.issue).toMatchObject({ code: 'INVALID_INPUT' });
+  });
+});
+
+describe('minPrice', () => {
+  const perMeasure: PricingProduct = {
+    pricingType: 'perMeasure',
+    unit: 'm2',
+    basePrice: 100,
+    minPrice: 150,
+    measures: { minWidth: 0.5 },
+  };
+
+  it.each<[string, PricingProduct, Parameters<typeof calculatePrice>[1]]>([
+    ['fixed', { ...fixed, minPrice: 150 }, { quantity: 1 }],
+    ['perMeasure', perMeasure, { quantity: 1, width: 0.5, length: 0.5 }],
+    ['configurable', { pricingType: 'configurable', basePrice: 10, minPrice: 150 }, { quantity: 1 }],
+    ['tiered', { ...tiered, minPrice: 500 }, { quantity: 10 }],
+  ])('é o piso do total em %s', (_, product, inputs) => {
+    const result = calculatePrice(product, inputs);
+    expect(result.amount).toBe(product.minPrice);
+    expect(result.breakdown).toMatchObject({ minPriceApplied: true, lineTotal: product.minPrice });
+  });
+
+  it('não se aplica quando o total já alcança o mínimo', () => {
+    const result = calculatePrice({ ...fixed, minPrice: 150 }, { quantity: 2 });
+    expect(result.amount).toBe(160);
+    expect(result.breakdown).toMatchObject({ minPriceApplied: undefined });
+  });
+
+  it('não esconde erro de limite', () => {
+    const result = calculatePrice(perMeasure, { quantity: 1, width: 0.1, length: 1 });
+    expect(result.issue).toMatchObject({ code: 'OUT_OF_RANGE' });
+  });
+
+  it('não se aplica a onRequest', () => {
+    const result = calculatePrice({ pricingType: 'onRequest', minPrice: 150 }, { quantity: 1 });
+    expect(result.amount).toBeNull();
   });
 });
