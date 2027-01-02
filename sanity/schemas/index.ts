@@ -8,6 +8,7 @@ import { configuratorOption, configuratorValue } from './objects/configuratorOpt
 import { measures } from './objects/measures';
 import { priceTier } from './objects/priceTier';
 import { seo } from './objects/seo';
+import { address, navLink, socialLink } from './objects/siteObjects';
 import { productAttributes, variant } from './objects/variant';
 
 export const schemaTypes: SchemaTypeDefinition[] = [
@@ -24,4 +25,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   measures,
   configuratorValue,
   configuratorOption,
+  navLink,
+  socialLink,
+  address,
 ];

@@ -15,6 +15,26 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type Address = {
+  _type: "address";
+  street?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+};
+
+export type SocialLink = {
+  _type: "socialLink";
+  platform?: "instagram" | "facebook" | "linkedin" | "youtube" | "pinterest";
+  url?: string;
+};
+
+export type NavLink = {
+  _type: "navLink";
+  label?: string;
+  href?: string;
+};
+
 export type ConfiguratorOption = {
   _type: "configuratorOption";
   name?: string;
@@ -429,6 +449,9 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | Address
+  | SocialLink
+  | NavLink
   | ConfiguratorOption
   | ConfiguratorValue
   | Measures
