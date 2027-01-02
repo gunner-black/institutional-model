@@ -4,6 +4,8 @@ import { category } from './documents/category';
 import { post } from './documents/post';
 import { product } from './documents/product';
 import { quote, quoteItem, quoteOption } from './documents/quote';
+import { settings } from './documents/settings';
+import { sobre } from './documents/sobre';
 import { configuratorOption, configuratorValue } from './objects/configuratorOption';
 import { measures } from './objects/measures';
 import { priceTier } from './objects/priceTier';
@@ -28,4 +30,6 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   navLink,
   socialLink,
   address,
+  settings,
+  sobre,
 ];

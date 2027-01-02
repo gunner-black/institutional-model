@@ -15,12 +15,145 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type Sobre = {
+  _id: string;
+  _type: "sobre";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  history?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | {
+        asset?: SanityImageAssetReference;
+        media?: unknown;
+        hotspot?: SanityImageHotspot;
+        crop?: SanityImageCrop;
+        alt?: string;
+        _type: "image";
+        _key: string;
+      }
+  >;
+  values?: Array<{
+    title?: string;
+    description?: string;
+    _type: "companyValue";
+    _key: string;
+  }>;
+  numbers?: Array<{
+    value?: string;
+    label?: string;
+    _type: "companyNumber";
+    _key: string;
+  }>;
+  seo?: Seo;
+};
+
+export type Seo = {
+  _type: "seo";
+  metaTitle?: string;
+  metaDescription?: string;
+  ogImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    _type: "image";
+  };
+};
+
+export type Settings = {
+  _id: string;
+  _type: "settings";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  name?: string;
+  logo?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  heroImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    _type: "image";
+  };
+  email?: string;
+  phone?: string;
+  whatsapp?: string;
+  address?: Address;
+  socialLinks?: Array<
+    {
+      _key: string;
+    } & SocialLink
+  >;
+  mainMenu?: Array<
+    {
+      _key: string;
+    } & NavLink
+  >;
+  footerMenu?: Array<
+    {
+      _key: string;
+    } & NavLink
+  >;
+  seo?: Seo;
+};
+
 export type Address = {
   _type: "address";
   street?: string;
   city?: string;
   state?: string;
   postalCode?: string;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top?: number;
+  bottom?: number;
+  left?: number;
+  right?: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x?: number;
+  y?: number;
+  height?: number;
+  width?: number;
 };
 
 export type SocialLink = {
@@ -68,13 +201,6 @@ export type PriceTier = {
   unitPrice?: number;
 };
 
-export type SanityImageAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-};
-
 export type Variant = {
   _type: "variant";
   sku?: string;
@@ -97,19 +223,6 @@ export type ProductAttributes = {
   color?: string;
   finish?: string;
   thickness?: number;
-};
-
-export type Seo = {
-  _type: "seo";
-  metaTitle?: string;
-  metaDescription?: string;
-  ogImage?: {
-    asset?: SanityImageAssetReference;
-    media?: unknown;
-    hotspot?: SanityImageHotspot;
-    crop?: SanityImageCrop;
-    _type: "image";
-  };
 };
 
 export type QuoteOption = {
@@ -211,22 +324,6 @@ export type Post = {
   author?: string;
   publishedAt?: string;
   seo?: Seo;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top?: number;
-  bottom?: number;
-  left?: number;
-  right?: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x?: number;
-  y?: number;
-  height?: number;
-  width?: number;
 };
 
 export type Slug = {
@@ -449,24 +546,26 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | SanityImageAssetReference
+  | Sobre
+  | Seo
+  | Settings
   | Address
+  | SanityImageCrop
+  | SanityImageHotspot
   | SocialLink
   | NavLink
   | ConfiguratorOption
   | ConfiguratorValue
   | Measures
   | PriceTier
-  | SanityImageAssetReference
   | Variant
   | ProductAttributes
-  | Seo
   | QuoteOption
   | ProductReference
   | QuoteItem
   | Quote
   | Post
-  | SanityImageCrop
-  | SanityImageHotspot
   | Slug
   | CategoryReference
   | SanityFileAssetReference
